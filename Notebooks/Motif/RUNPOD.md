@@ -10,16 +10,16 @@ give it 40–80 GB (A100, H100) or lower `REGISTRY["nt2p5b"]["batch"]`.
 
 Volume: 50 GB on `/workspace` is comfortable. The probe files are ~300 MB; one model's projections are ~0.5–1 GB.
 
-## 2. Before starting Jupyter
+## 2. Nothing to configure
 
-```bash
-export WORK_DIR=/workspace/motif_token_study
-mkdir -p "$WORK_DIR"
-```
+The notebooks work out which machine they are on. On Colab they mount Drive as before; anywhere else they use
+`/workspace/motif_token_study` and never import `google.colab`. The first cell prints the path it chose. To put the
+data somewhere else, set `WORK_DIR` in the environment or edit that one line.
 
-Every notebook reads `WORK_DIR` from the environment and only mounts Drive when it is unset, so on Colab nothing
-changes. If Jupyter is already running, the variable has to be set in the shell that launched it — restarting
-the kernel is not enough. Failing that, edit the `WORK_DIR` cell directly.
+Use a **network volume** so `/workspace` survives the pod: a volume keeps its data whether the pod is stopped or
+terminated, while a pod's own disk only survives a stop. A network volume is tied to one data center, and choosing
+one filters the GPU list to that data center. It keeps billing storage after you stop using it, so delete it from the
+Storage page when the runs are done.
 
 ## 3. Build the inputs, once per pod
 
